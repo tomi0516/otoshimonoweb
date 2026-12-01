@@ -1,0 +1,23 @@
+{
+  "name": "otoshimono-dx-lan",
+  "version": "1.0.0",
+  "private": true,
+  "description": "校内LAN向けのローカル落とし物管理サーバー",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "create-teacher": "node scripts/create-teacher.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.2.0",
+    "bcryptjs": "^3.0.2",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.1",
+    "express-session": "^1.18.2",
+    "helmet": "^8.1.0",
+    "multer": "^2.0.2"
+  }
+}

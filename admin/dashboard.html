@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>お帰りママ管理システム（先生用）</title>
+
+    
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="../css/mobile.css">
+
+</head>
+
+<body>
+    <header>
+        <button id="logoutButton" type="button">
+            ログアウト
+        </button>
+    </header>
+
+
+<main>
+
+    <div id="notification" class="notification" style="display:none;">
+        <span id="notificationText"></span>
+    </div>
+
+    <section class="form-card" id="itemForm">
+
+        <h2 id="formTitle">落とし物を登録</h2>
+
+        <div class="form">
+
+            <input
+                id="name"
+                type="text"
+                placeholder="落とし物名">
+
+            <select id="category">
+                <option>文房具</option>
+                <option>財布</option>
+                <option>衣類</option>
+                <option>電子機器</option>
+                <option>その他</option>
+            </select>
+
+            <input
+                id="foundPlace"
+                type="text"
+                placeholder="発見場所">
+
+            <input
+                id="storagePlace"
+                type="text"
+                placeholder="保管場所">
+
+            <input
+                id="foundDate"
+                type="date">
+
+            <textarea
+                id="description"
+                placeholder="特徴など"></textarea>
+
+            <input
+                id="imageFile"
+                type="file"
+                accept="image/*">
+
+            <button id="saveButton">
+                登録する
+            </button>
+
+        </div>
+
+    </section>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <h3>🔴 確認中</h3>
+            <p id="pendingCount">0件</p>
+        </div>
+
+        <div class="stat-card">
+
+            <h3>📦 保管中</h3>
+
+            <p id="keepingCount">0件</p>
+
+        </div>
+
+        <div class="stat-card">
+
+            <h3>✅ 返却済み</h3>
+
+            <p id="returnedCount">0件</p>
+
+        </div>
+
+        <div class="stat-card">
+
+            <h3>📂 カテゴリ</h3>
+
+            <p id="categoryCount">0種類</p>
+
+        </div>
+
+    </section>
+
+    <section class="list-area" id="listArea">
+
+        <h2 class="list-title">
+            登録済み落とし物
+        </h2>
+
+        <button id="csvButton" class="csv-btn">
+            CSVファイルダウンロード
+        </button>
+
+        <div class="filter-area">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="落とし物名・発見場所・保管場所・特徴で検索">
+
+            <select id="statusFilter">
+                <option value="すべて">すべての状態</option>
+                <option value="確認中">確認中</option>
+                <option value="保管中">保管中</option>
+                <option value="返却済み">返却済み</option>
+            </select>
+
+            <select id="categoryFilter">
+                <option value="すべて">すべてのカテゴリ</option>
+                <option value="文房具">文房具</option>
+                <option value="財布">財布</option>
+                <option value="衣類">衣類</option>
+                <option value="電子機器">電子機器</option>
+                <option value="その他">その他</option>
+            </select>
+
+        </div>
+
+
+
+        <div id="itemList" class="item-grid"></div>
+
+        <h2>返却履歴</h2>
+
+        <div id="historyList"></div>
+
+    </section>
+
+</main>
+
+<script src="dashboard.js" defer></script>
+
+</body>
+</html>

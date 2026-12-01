@@ -1,0 +1,15 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+firebase-debug.log*
+.firebase/
+.env
+node_modules/
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+build/Release
+.nyc_output
+coverage/

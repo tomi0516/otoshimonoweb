@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>落とし物管理システム</title>
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/modal.css">
+    <link rel="stylesheet" href="css/mobile.css">
+
+</head>
+
+<body>
+
+    <header class="header">
+
+        <div class="header-row">
+            <h1>広島高校 お帰りママ</h1>
+        </div>
+
+        <p>学校で見つかった落とし物を確認できます</p>
+
+        <span class="live-btn" aria-disabled="true">ライブ配信は準備中</span>
+
+        <a href="student/register.html" style="text-decoration: none;">
+            <button class="register-btn">
+                落とし物登録
+            </button>
+        </a>
+
+    </header>
+
+    <main>
+
+        <section class="search-area">
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="落とし物を検索">
+
+            <select id="categoryFilter">
+                <option>すべて</option>
+                <option>文房具</option>
+                <option>財布</option>
+                <option>衣類</option>
+                <option>電子機器</option>
+                <option>その他</option>
+            </select>
+
+            <select id="sortFilter">
+                <option value="createdNew">登録が新しい順</option>
+                <option value="createdOld">登録が古い順</option>
+                <option value="foundNew">発見日が新しい順</option>
+                <option value="foundOld">発見日が古い順</option>
+            </select>
+
+        </section>
+
+        <div class="info-bar">
+            <p id="itemCount"></p>
+        </div>  
+
+        <section class="items" id="itemsContainer">
+
+        </section>
+
+    </main>
+
+    <!--モーダル-->
+    
+    <div id="modal" class="hidden">
+
+        <div class="modal-content">
+
+            <button id="closeModal">✕</button>
+
+            <img id="modalImage" class="modal-image">
+
+            <h2 id="modalName"></h2>
+
+            <p id="modalCategory"></p>
+
+            <p id="modalFoundPlace"></p>
+
+            <p id="modalStoragePlace"></p>
+
+            <p id="modalDate"></p>
+
+            <p id="modalDescription"></p>
+
+        </div>
+
+    </div>
+    
+    <script src="/vendor/hls.min.js"></script>\n    <script src="js/script.js" defer></script>
+    
+
+</body>
+</html>
