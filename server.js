@@ -262,7 +262,7 @@ app.get("/api/admin/items", requireTeacher, (req, res) => {
 });
 
 app.get("/api/admin/history", requireTeacher, (_req, res) => {
-  res.json(db.prepare("SELECT * FROM return_history ORDER BY returnedAt DESC LIMIT 500").all());
+  res.json(db.prepare("SELECT * FROM return_history ORDER BY returnedAt DESC").all());
 });
 
 app.post("/api/admin/items", requireTeacher, upload.single("image"), (req, res, next) => {
@@ -315,6 +315,19 @@ app.post("/api/admin/items/:id/status", requireTeacher, (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+app.delete("/api/admin/returned-items/older-than-seven-days", requireTeacher, (req, res, next) => {
+  try {
+    const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const eligible = db.prepare("SELECT i.id, i.image FROM lost_items i WHERE i.status = '返却済み' AND EXISTS (SELECT 1 FROM return_history h WHERE h.itemId = i.id) AND (SELECT MAX(h.returnedAt) FROM return_history h WHERE h.itemId = i.id) < ?").all(cutoff);
+    const removeItems = db.transaction(rows => {
+      const remove = db.prepare("DELETE FROM lost_items WHERE id = ? AND status = '返却済み'");
+      for (const row of rows) remove.run(row.id);
+    });
+    removeItems(eligible);
+    for (const row of eligible) deleteImageIfLocal(row.image);
+    res.json({ ok: true, deletedCount: eligible.length });
+  } catch (error) { next(error); }
+});
 app.delete("/api/admin/items/:id", requireTeacher, (req, res, next) => {
   try {
     const row = db.prepare("SELECT image FROM lost_items WHERE id=?").get(req.params.id);

@@ -470,7 +470,7 @@ button:active{
     right:24px;
     background:#eb1616;
     width:auto;
-    padding:10px 27px;
+    padding:10px 20px;
     margin-top: 70px;
     
 }
@@ -479,4 +479,9 @@ button:active{
 
     background:#b91c1c;
 
+}
+
+.live-btn:disabled{
+    opacity:1;
+    cursor:not-allowed;
 }

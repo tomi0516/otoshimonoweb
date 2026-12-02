@@ -118,9 +118,14 @@
             登録済み落とし物
         </h2>
 
-        <button id="csvButton" class="csv-btn">
-            CSVファイルダウンロード
-        </button>
+        <div class="admin-action-area">
+            <button id="csvButton" class="csv-btn" type="button">
+                CSVファイルダウンロード
+            </button>
+            <button id="deleteOldReturnedButton" class="bulk-delete-btn" type="button">
+                返却から7日を過ぎた落とし物を一括削除
+            </button>
+        </div>
 
         <div class="filter-area">
 
@@ -152,6 +157,19 @@
         <div id="itemList" class="item-grid"></div>
 
         <h2>返却履歴</h2>
+
+        <div class="history-filter-area">
+            <input
+                id="historySearchInput"
+                type="search"
+                placeholder="落とし物名・返却日時で検索">
+            <select id="historySortFilter">
+                <option value="dateDesc">返却が新しい順</option>
+                <option value="dateAsc">返却が古い順</option>
+                <option value="nameAsc">落とし物名順</option>
+                <option value="nameDesc">落とし物名（降順）</option>
+            </select>
+        </div>
 
         <div id="historyList"></div>
 

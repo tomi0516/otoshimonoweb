@@ -42,6 +42,29 @@ function filteredItems() {
     return (!q || text.includes(q)) && (status === "すべて" || item.status === status) && (category === "すべて" || item.category === category);
   });
 }
+function filteredHistory() {
+  const q = $("historySearchInput").value.trim().toLocaleLowerCase("ja-JP");
+  const rows = history.filter(row => {
+    const dateText = new Date(row.returnedAt).toLocaleString("ja-JP");
+    return [row.itemName, row.returnedAt, dateText].join(" ").toLocaleLowerCase("ja-JP").includes(q);
+  });
+  const sort = $("historySortFilter").value;
+  rows.sort((a, b) => {
+    if (sort === "dateAsc") return new Date(a.returnedAt) - new Date(b.returnedAt);
+    if (sort === "nameAsc") return String(a.itemName).localeCompare(String(b.itemName), "ja");
+    if (sort === "nameDesc") return String(b.itemName).localeCompare(String(a.itemName), "ja");
+    return new Date(b.returnedAt) - new Date(a.returnedAt);
+  });
+  return rows;
+}
+function renderHistory() {
+  const rows = filteredHistory();
+  $("historyList").innerHTML = rows.map(row =>
+    '<div class="history-entry"><time>' +
+    esc(new Date(row.returnedAt).toLocaleString("ja-JP")) +
+    '</time><span>' + esc(row.itemName) + '（返却済み）</span></div>'
+  ).join("") || "<p>該当する返却履歴はありません。</p>";
+}
 function render() {
   const shown = filteredItems();
   list.innerHTML = shown.map(item => {
@@ -67,9 +90,7 @@ function render() {
   $("keepingCount").textContent = items.filter(x => x.status === "保管中").length + "件";
   $("returnedCount").textContent = items.filter(x => x.status === "返却済み").length + "件";
   $("categoryCount").textContent = new Set(items.map(x => x.category)).size + "種類";
-  $("historyList").innerHTML = history.map(row =>
-    `<p>${esc(new Date(row.returnedAt).toLocaleString("ja-JP"))}　${esc(row.itemName)}（返却済み）</p>`
-  ).join("") || "<p>返却履歴はありません。</p>";
+  renderHistory();
 }
 async function reload() {
   [items, history] = await Promise.all([api("../api/admin/items"), api("../api/admin/history")]);
@@ -127,6 +148,22 @@ list.addEventListener("click", async event => {
   } catch (error) { notify(error.message); }
 });
 for (const id of ["searchInput","statusFilter","categoryFilter"]) $(id).addEventListener(id === "searchInput" ? "input" : "change", render);
+$("historySearchInput").addEventListener("input", renderHistory);
+$("historySortFilter").addEventListener("change", renderHistory);
+$("deleteOldReturnedButton").addEventListener("click", async () => {
+  if (busy) return;
+  const ok = confirm("返却から7日を過ぎた落とし物データを削除します。直近7日以内の落とし物データと返却履歴は削除されません。削除を実行しますか？");
+  if (!ok) return;
+  const button = $("deleteOldReturnedButton");
+  busy = true;
+  button.disabled = true;
+  try {
+    const result = await api("../api/admin/returned-items/older-than-seven-days", { method: "DELETE" });
+    notify(result.deletedCount + "件の返却済みデータを削除しました。返却履歴は残しています。");
+    await reload();
+  } catch (error) { notify(error.message); }
+  finally { busy = false; button.disabled = false; }
+});
 $("csvButton").addEventListener("click", () => {
   const rows = [["落とし物名","カテゴリ","状態","発見場所","保管場所","発見日","特徴","登録者氏名","学籍番号"],
     ...items.map(x => [x.name,x.category,x.status,x.foundPlace,x.storagePlace,x.foundDate,x.description,x.studentName,x.studentId])];

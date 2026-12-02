@@ -573,3 +573,77 @@ textarea:focus{
     background:#2563eb;
 
 }
+
+.admin-action-area{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    margin:12px 0 20px;
+}
+.admin-action-area .csv-btn,
+.admin-action-area .bulk-delete-btn{
+    width:auto;
+    margin:0;
+    padding:12px 18px;
+    color:#fff;
+    border:0;
+    border-radius:8px;
+}
+.admin-action-area .csv-btn{
+    background:#4caf50;
+}
+.admin-action-area .csv-btn:hover{
+    background:#388e3c;
+}
+.admin-action-area .bulk-delete-btn{
+    background:#c62828;
+}
+.admin-action-area .bulk-delete-btn:hover{
+    background:#a61f1f;
+}
+.admin-action-area .bulk-delete-btn:disabled{
+    opacity:.65;
+    cursor:wait;
+}
+.history-filter-area{
+    display:flex;
+    gap:12px;
+    margin:16px 0;
+}
+.history-filter-area input{
+    flex:2;
+    min-width:220px;
+}
+.history-filter-area select{
+    flex:1;
+    min-width:190px;
+}
+.history-entry{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    padding:12px 14px;
+    background:#fff;
+    border-bottom:1px solid #e5e7eb;
+}
+.history-entry time{
+    color:#4b5563;
+}
+@media (max-width:768px){
+    .admin-action-area{
+        align-items:stretch;
+    }
+    .admin-action-area .csv-btn,
+    .admin-action-area .bulk-delete-btn{
+        width:100%;
+    }
+    .history-filter-area{
+        flex-direction:column;
+    }
+    .history-filter-area input,
+    .history-filter-area select{
+        width:100%;
+        min-width:0;
+    }
+}
