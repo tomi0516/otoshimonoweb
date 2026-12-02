@@ -200,6 +200,18 @@ const statements = {
     WHERE id=@id`)
 };
 
+const itemUpdateClients = new Set();
+function broadcastPublicItems() {
+  const message = "event: items-updated\ndata: " + JSON.stringify(statements.publicItems.all().map(publicItem)) + "\n\n";
+  for (const client of itemUpdateClients) {
+    try {
+      if (client.writableEnded || client.destroyed) itemUpdateClients.delete(client);
+      else client.write(message);
+    } catch {
+      itemUpdateClients.delete(client);
+    }
+  }
+}
 app.get("/api/session", (req, res) => res.json({ loggedIn: req.session?.teacher === true }));
 
 app.post("/api/login", loginLimiter, async (req, res, next) => {
@@ -231,6 +243,25 @@ app.get("/api/items", (_req, res) => {
   res.json(statements.publicItems.all().map(publicItem));
 });
 
+app.get("/api/items/stream", (req, res) => {
+  res.status(200);
+  res.set({
+    "Content-Type": "text/event-stream",
+    "Cache-Control": "no-cache, no-transform",
+    "Connection": "keep-alive",
+    "X-Accel-Buffering": "no"
+  });
+  res.flushHeaders();
+  itemUpdateClients.add(res);
+  res.write("event: items-updated\ndata: " + JSON.stringify(statements.publicItems.all().map(publicItem)) + "\n\n");
+  const heartbeat = setInterval(() => {
+    if (!res.writableEnded) res.write(": keep-alive\n\n");
+  }, 25000);
+  res.on("close", () => {
+    clearInterval(heartbeat);
+    itemUpdateClients.delete(res);
+  });
+});
 app.post("/api/reports", submissionLimiter, upload.single("image"), (req, res, next) => {
   try {
     const studentId = clean(req.body.studentId, 4);
@@ -257,7 +288,7 @@ app.post("/api/reports", submissionLimiter, upload.single("image"), (req, res, n
 });
 
 app.get("/api/admin/items", requireTeacher, (req, res) => {
-  const rows = statements.adminItems.all().map(row => ({ ...publicItem(row), studentId: row.studentId || "", studentName: row.studentName || "" }));
+  const rows = statements.adminItems.all().map(row => ({ ...publicItem(row), studentId: row.studentId || "", studentName: row.studentName || (!row.studentId ? "教員" : "") }));
   res.json(rows);
 });
 
@@ -277,6 +308,7 @@ app.post("/api/admin/items", requireTeacher, upload.single("image"), (req, res, 
       foundDate: clean(req.body.foundDate, 10), description: clean(req.body.description, 1000),
       isNew: 1, status: "保管中", createdAt: now, updatedAt: now
     });
+    broadcastPublicItems();
     res.status(201).json({ ok: true, id });
   } catch (error) { next(error); }
 });
@@ -294,6 +326,7 @@ app.patch("/api/admin/items/:id", requireTeacher, upload.single("image"), (req, 
       status: old.status, updatedAt: new Date().toISOString()
     });
     if (req.file) deleteImageIfLocal(old.image);
+    broadcastPublicItems();
     res.json({ ok: true });
   } catch (error) { next(error); }
 });
@@ -311,6 +344,7 @@ app.post("/api/admin/items/:id/status", requireTeacher, (req, res, next) => {
       }
     });
     update();
+    broadcastPublicItems();
     res.json({ ok: true });
   } catch (error) { next(error); }
 });
@@ -324,6 +358,7 @@ app.delete("/api/admin/returned-items/older-than-seven-days", requireTeacher, (r
       for (const row of rows) remove.run(row.id);
     });
     removeItems(eligible);
+    broadcastPublicItems();
     for (const row of eligible) deleteImageIfLocal(row.image);
     res.json({ ok: true, deletedCount: eligible.length });
   } catch (error) { next(error); }
@@ -333,6 +368,7 @@ app.delete("/api/admin/items/:id", requireTeacher, (req, res, next) => {
     const row = db.prepare("SELECT image FROM lost_items WHERE id=?").get(req.params.id);
     if (!row) return res.status(404).json({ error: "落とし物が見つかりません。" });
     db.prepare("DELETE FROM lost_items WHERE id=?").run(req.params.id);
+    broadcastPublicItems();
     deleteImageIfLocal(row.image);
     res.json({ ok: true });
   } catch (error) { next(error); }

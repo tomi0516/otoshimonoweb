@@ -68,9 +68,11 @@ function renderHistory() {
 function render() {
   const shown = filteredItems();
   list.innerHTML = shown.map(item => {
-    const registered = item.studentName || item.studentId
-      ? `<p>👤 登録者：${esc(item.studentName || "氏名未登録")}（学籍番号 ${esc(item.studentId || "未登録")}）</p>`
-      : "";
+    const registered = item.studentName === "教員"
+      ? "<p>👤 登録者：教員</p>"
+      : (item.studentName || item.studentId
+        ? "<p>👤 登録者：" + esc(item.studentName || "氏名未登録") + "（学籍番号 " + esc(item.studentId || "未登録") + "）</p>"
+        : "");
     return `<article class="card">
       <img src="${esc(item.image || "/images/no-image.svg")}" class="image" alt="">
       <div class="info">

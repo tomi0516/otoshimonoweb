@@ -84,3 +84,15 @@ modal.addEventListener("click", event => { if (event.target === modal) closeModa
 
 
 loadItems();
+
+const itemUpdateStream = new EventSource("/api/items/stream");
+itemUpdateStream.addEventListener("items-updated", event => {
+  try {
+    const updatedItems = JSON.parse(event.data);
+    if (!Array.isArray(updatedItems)) return;
+    items = updatedItems;
+    filterItems();
+  } catch (error) {
+    console.error("落とし物一覧の更新通知を読み取れませんでした。", error);
+  }
+});
